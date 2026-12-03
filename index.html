@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ff4fa3">
+<title>The Ella Clip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Silkscreen&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hot: #ff4fa3;
+    --bubblegum: #ffb6d9;
+    --blush: #ffe3f0;
+    --cobalt: #2340d8;
+    --cream: #fff3d6;
+    --tomato: #ff4a2e;
+    --sun: #ffd93b;
+    --ink: #1a1030;
+    --white: #ffffff;
+    --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
+    --pixel: "Silkscreen", ui-monospace, monospace;
+    --body: "Nunito", -apple-system, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    font-family: var(--body);
+    font-weight: 800;
+    color: var(--ink);
+    background: #8e2496;
+    padding: calc(22px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+  }
+
+  /* glossy magenta "studio" backdrop */
+  .stage {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 40% at 50% 30%, rgba(255, 200, 245, 0.65), transparent 70%),
+      radial-gradient(ellipse 90% 50% at 50% 105%, rgba(70, 10, 85, 0.85), transparent 70%),
+      linear-gradient(165deg, #e35fd0 0%, #c03cb8 35%, #9a2aa6 65%, #6c1a80 100%);
+  }
+  .stage .ring {
+    position: absolute; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 0 40px rgba(255, 180, 240, 0.25), inset 0 0 40px rgba(255, 180, 240, 0.15);
+  }
+  .stage .r1 { width: 150vw; height: 150vw; left: -25vw; top: 12vh; }
+  .stage .r2 { width: 115vw; height: 115vw; left: -7vw; top: 24vh; border-color: rgba(255,255,255,0.14); }
+  .stage .r3 { width: 190vw; height: 190vw; left: -45vw; top: -6vh; border-width: 26px; border-color: rgba(255,255,255,0.06); }
+  .stage .floor {
+    position: absolute; left: 50%; bottom: -8vh; width: 120vw; height: 30vh; transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255, 210, 250, 0.35), transparent 65%);
+  }
+
+  /* ---------- Window chrome ---------- */
+  .window {
+    max-width: 520px; margin: 0 auto;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 6px 6px 0 #4a0f5c, 0 20px 50px rgba(40, 0, 60, 0.45);
+    overflow: hidden;
+  }
+  .titlebar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px;
+    background: linear-gradient(180deg, #ff8cc6 0%, var(--hot) 55%, #e0307f 100%);
+    border-bottom: 3px solid var(--ink);
+    color: var(--white);
+    font-family: var(--pixel); font-size: 13px;
+    text-shadow: 1px 1px 0 var(--ink);
+  }
+  .titlebar .name { flex: 1; letter-spacing: 0.04em; }
+  .ticon { width: 16px; height: 19px; flex: none; filter: drop-shadow(1px 1px 0 var(--ink)); }
+  .winbtn {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--ink);
+    background: linear-gradient(180deg, #fff 0%, var(--bubblegum) 100%);
+    display: grid; place-items: center;
+    font-family: var(--pixel); font-size: 11px; color: var(--ink); text-shadow: none;
+  }
+  .menubar {
+    display: flex; gap: 16px; padding: 6px 12px;
+    background: var(--cream);
+    border-bottom: 2px dashed var(--hot);
+    font-family: var(--pixel); font-size: 11px; color: var(--cobalt);
+  }
+
+  .content { padding: 16px 14px 18px; position: relative; }
+
+  /* ---------- Header ---------- */
+  .hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 16px;
+  }
+  .logo {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    font-weight: 800; font-size: 40px; line-height: 0.95; letter-spacing: -0.02em;
+    color: var(--hot);
+    -webkit-text-stroke: 1.5px var(--ink);
+    text-shadow: 3px 3px 0 var(--sun);
+    margin: 0; letter-spacing: 0.01em;
+  }
+  .logo .the { display: block; font-size: 18px; color: var(--cobalt); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--bubblegum); margin-bottom: 2px; }
+  .logo .sub { display: block; font-size: 18px; color: var(--cobalt); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--bubblegum); margin-top: 2px; }
+  .hero-right { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .cat { width: 96px; height: 116px; overflow: visible; filter: drop-shadow(3px 3px 0 var(--hot)); }
+  .status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--pixel); font-size: 10px; color: var(--ink);
+    background: var(--cream); border: 2px solid var(--ink); border-radius: 999px;
+    padding: 4px 10px; margin-top: 8px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tomato); }
+  .status.on .dot { background: #29d17a; animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  /* ---------- Glossy buttons ---------- */
+  .btn {
+    font-family: var(--display); font-size: 17px; letter-spacing: 0.02em;
+    color: var(--white);
+    border: 3px solid var(--ink); border-radius: 999px;
+    padding: 10px 18px; cursor: pointer;
+    background: linear-gradient(180deg, #ff9bd0 0%, var(--hot) 50%, #e33586 51%, #ff6db6 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 3px 3px 0 var(--ink);
+    text-shadow: 1px 1px 0 rgba(26,16,48,0.5);
+    transition: transform 0.06s;
+  }
+  .btn:active { transform: translate(2px, 2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 1px 1px 0 var(--ink); }
+  .btn.blue { background: linear-gradient(180deg, #8ea0ff 0%, var(--cobalt) 50%, #1a31b8 51%, #4a63f0 100%); }
+  .btn.cream { color: var(--ink); text-shadow: none; background: linear-gradient(180deg, #fff 0%, var(--cream) 50%, #ffe7ad 51%, #fff6df 100%); }
+  .btn:disabled { filter: grayscale(0.7); opacity: 0.55; }
+
+  /* ---------- Panels ---------- */
+  .panel {
+    position: relative;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 34px 14px 14px;
+    margin-bottom: 18px;
+    background: var(--white);
+  }
+  .panel .tab {
+    position: absolute; top: -3px; left: 14px;
+    font-family: var(--pixel); font-size: 11px; color: var(--white);
+    background: var(--cobalt);
+    border: 3px solid var(--ink); border-top: none;
+    border-radius: 0 0 10px 10px;
+    padding: 3px 10px 4px;
+    letter-spacing: 0.05em;
+  }
+  /* brush-dash print, inspired by the painted cats */
+  .panel.dashed {
+    background-color: var(--cream);
+  }
+  .panel.pink { background: var(--blush); }
+
+  /* ---------- Clip preview (looks like the real clip) ---------- */
+  .clip {
+    position: relative;
+    background: linear-gradient(180deg, #3a2f45, #140d1c);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 9px;
+    margin: 0 4px 14px;
+    box-shadow: 3px 3px 0 var(--hot);
+  }
+  .clip::after {   /* glass shine */
+    content: ""; position: absolute; left: 14px; right: 40%; top: 11px; height: 10px;
+    border-radius: 999px; background: rgba(255,255,255,0.18); pointer-events: none;
+  }
+  .screen {
+    height: 70px; border-radius: 9px; overflow: hidden;
+    display: flex; align-items: center;
+    font-family: ui-monospace, Menlo, monospace; font-weight: 700;
+    white-space: nowrap; position: relative;
+  }
+  .screen span { display: inline-block; padding: 0 12px; }
+  .screen.center { justify-content: center; }
+  .screen.scroll span { animation: marquee linear infinite; }
+  @keyframes marquee { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
+
+  /* speech bubble */
+  .bubble {
+    position: relative; display: inline-block;
+    font-family: var(--pixel); font-size: 10px; color: var(--ink);
+    background: var(--white);
+    border: 2px solid var(--ink); border-radius: 14px;
+    padding: 6px 10px; margin: 0 0 10px 6px;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 18px; bottom: -8px;
+    width: 12px; height: 12px; background: var(--white);
+    border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+    transform: rotate(45deg);
+  }
+
+  /* ---------- Slots: round bubble picker ---------- */
+  .slots { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
+  .slot {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 3px solid var(--ink);
+    font-family: var(--display); font-size: 20px; color: var(--hot);
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95) 0 18%, transparent 19%),
+      var(--white);
+    box-shadow: 2px 2px 0 var(--ink);
+    cursor: pointer; position: relative;
+  }
+  .slot.filled::before {
+    content: ""; position: absolute; right: 2px; top: 2px;
+    width: 9px; height: 9px; border-radius: 50%; background: var(--cobalt); border: 2px solid var(--white);
+  }
+  .slot.active {
+    color: var(--white);
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255,255,255,0.8) 0 16%, transparent 17%),
+      linear-gradient(180deg, #ff9bd0, var(--hot));
+    transform: scale(1.08);
+  }
+
+  .field {
+    font-family: var(--body); font-weight: 800; font-size: 16px; color: var(--ink);
+    width: 100%; padding: 12px 14px;
+    border: 3px solid var(--ink); border-radius: 14px;
+    background: var(--white);
+    box-shadow: inset 2px 2px 0 var(--blush);
+  }
+  .field:focus { outline: none; border-color: var(--hot); }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .grow { flex: 1; }
+  .hint { font-family: var(--pixel); font-size: 9px; color: var(--cobalt); margin-top: 10px; line-height: 1.5; }
+
+  /* ---------- Colors: glossy circles ---------- */
+  .pickers { display: flex; gap: 12px; margin-bottom: 14px; }
+  .picker {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    background: var(--white); border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px;
+    font-family: var(--pixel); font-size: 10px;
+  }
+  .picker input[type=color] {
+    -webkit-appearance: none; appearance: none;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 3px solid var(--ink); padding: 0; background: none; cursor: pointer;
+  }
+  .picker input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+  .picker input[type=color]::-webkit-color-swatch { border: none; border-radius: 50%; }
+  .swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+  .swatch {
+    aspect-ratio: 1; border-radius: 50%; padding: 0; cursor: pointer;
+    border: 2px solid var(--ink);
+    box-shadow: inset -3px -3px 0 rgba(0,0,0,0.12), 1px 1px 0 var(--ink);
+    position: relative;
+  }
+  .swatch::after {
+    content: ""; position: absolute; left: 22%; top: 18%; width: 28%; height: 22%;
+    border-radius: 50%; background: rgba(255,255,255,0.75);
+  }
+
+  /* ---------- Sliders ---------- */
+  .slider-row { margin-bottom: 16px; }
+  .slider-row:last-of-type { margin-bottom: 4px; }
+  .slider-row label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--pixel); font-size: 11px; margin-bottom: 8px;
+  }
+  .val {
+    font-family: var(--display); font-size: 15px; color: var(--white);
+    background: var(--cobalt); border: 2px solid var(--ink); border-radius: 999px;
+    padding: 1px 10px; min-width: 44px; text-align: center;
+  }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 16px;
+    border: 3px solid var(--ink); border-radius: 999px;
+    background: repeating-linear-gradient(90deg, var(--bubblegum) 0 10px, var(--white) 10px 20px);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 3px solid var(--ink);
+    background: radial-gradient(circle at 35% 30%, #fff 0 18%, transparent 19%), linear-gradient(180deg, #ffe680, var(--sun));
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 3px solid var(--ink); background: var(--sun);
+  }
+
+  /* ---------- Info / log ---------- */
+  .stat {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--pixel); font-size: 11px;
+  }
+  .battery {
+    width: 58px; height: 24px; border: 3px solid var(--ink); border-radius: 6px;
+    position: relative; background: var(--white); padding: 2px;
+  }
+  .battery::after { content: ""; position: absolute; right: -7px; top: 5px; width: 4px; height: 8px; background: var(--ink); border-radius: 0 2px 2px 0; }
+  .battery .fill { height: 100%; width: 0%; border-radius: 2px; background: repeating-linear-gradient(90deg, #29d17a 0 6px, #1fb366 6px 8px); }
+  .log {
+    margin-top: 12px; height: 92px; overflow-y: auto;
+    font-family: var(--pixel); font-size: 9px; line-height: 1.6;
+    color: #7dffb3; background: var(--ink);
+    border: 3px solid var(--ink); border-radius: 10px; padding: 8px 10px;
+    white-space: pre-wrap;
+  }
+
+  .warn {
+    font-family: var(--pixel); font-size: 10px; line-height: 1.6;
+    background: var(--sun); border: 3px solid var(--ink); border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 16px;
+  }
+
+  /* ---------- Sparkles (drawn, not emoji) ---------- */
+  .sparkle { position: absolute; pointer-events: none; width: var(--s, 22px); height: var(--s, 22px); }
+  .sparkle path { fill: var(--c, var(--sun)); stroke: var(--ink); stroke-width: 1.5; }
+  .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(0.7) rotate(20deg); } }
+
+  .statusbar {
+    display: flex; justify-content: space-between;
+    padding: 6px 12px; background: var(--cream); border-top: 2px solid var(--ink);
+    font-family: var(--pixel); font-size: 9px; color: var(--cobalt);
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="brush" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="#fff3d6"/>
+      <rect x="2" y="2" width="3.2" height="7" rx="1.6" fill="#2340d8" transform="rotate(-20 3.6 5.5)"/>
+      <rect x="10" y="8" width="3" height="6.5" rx="1.5" fill="#2340d8" transform="rotate(15 11.5 11)"/>
+    </pattern>
+    <path id="catBody" d="M32 116 C22 112 20 90 30 72 C36 60 44 52 48 46 L44 24 L55 35 L63 34 L71 20 L72 40 C79 48 77 58 69 62 C75 74 79 92 77 108 C77 113 73 116 67 116 Z"/>
+    <path id="catTail" d="M34 112 C12 112 2 90 10 68 C16 52 11 38 3 30"/>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="stage"><div class="ring r3"></div><div class="ring r1"></div><div class="ring r2"></div><div class="floor"></div></div>
+
+<div class="window">
+  <div class="titlebar">
+    <svg class="ticon" viewBox="0 0 100 120"><use href="#catBody" fill="#fff"/><use href="#catTail" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg><span class="name">TheEllaClip.exe</span>
+    <span class="winbtn">_</span><span class="winbtn">□</span><span class="winbtn">x</span>
+  </div>
+  <div class="menubar"><span>File</span><span>Edit</span><span>Style</span><span>Help</span></div>
+
+  <div class="content">
+    <svg class="sparkle twinkle" style="--s:26px; --c:var(--sun); right:16px; top:8px"><use href="#spark"/></svg>
+    <svg class="sparkle twinkle" style="--s:14px; --c:var(--hot); right:48px; top:34px; animation-delay:.8s"><use href="#spark"/></svg>
+
+    <div class="hero">
+      <div>
+        <h1 class="logo"><small class="the">the</small>Ella<br>Clip<small class="sub">control panel</small></h1>
+        <div id="status" class="status"><span class="dot"></span><span id="statusText">OFFLINE</span></div>
+      </div>
+      <div class="hero-right">
+        <svg class="cat" viewBox="0 0 100 120" aria-hidden="true">
+          <use href="#catTail" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/>
+          <use href="#catBody" fill="url(#brush)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+          <use href="#catTail" fill="none" stroke="url(#brush)" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="65" cy="45" r="2.2" fill="var(--ink)"/>
+        </svg>
+        <button id="connectBtn" class="btn">Connect</button>
+      </div>
+    </div>
+
+    <div id="noBt" class="warn" hidden>
+      This browser can't do Bluetooth. On iPhone, open this page in the free Bluefy app. On Android, use Chrome.
+    </div>
+
+    <!-- Message -->
+    <section class="panel pink">
+      <span class="tab">MESSAGE</span>
+      <div class="slots" id="slots"></div>
+      <div class="bubble">live preview!</div>
+      <div class="clip"><div id="screen" class="screen center"><span id="screenText">hi :)</span></div></div>
+      <div class="row">
+        <input id="msg" class="field grow" type="text" maxlength="200" placeholder="type something cute..." autocomplete="off">
+        <button id="sendBtn" class="btn" disabled>Send</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="clearBtn" class="btn cream grow" disabled>Clear</button>
+        <button id="flipBtn" class="btn blue grow" disabled>Flip</button>
+      </div>
+      <div class="hint">Letters, numbers + symbols only. Emojis won't show on the clip yet.</div>
+    </section>
+
+    <!-- Colors -->
+    <section class="panel dashed">
+      <span class="tab">COLORS</span>
+      <svg class="sparkle twinkle" style="--s:18px; --c:var(--hot); right:12px; top:8px; animation-delay:.4s"><use href="#spark"/></svg>
+      <div class="pickers">
+        <label class="picker"><input id="fg" type="color" value="#ffffff">TEXT</label>
+        <label class="picker"><input id="bg" type="color" value="#000000">BACK</label>
+      </div>
+      <div class="swatches" id="swatches"></div>
+    </section>
+
+    <!-- Style -->
+    <section class="panel">
+      <span class="tab">STYLE</span>
+      <div class="slider-row">
+        <label>SCROLL SPEED <span id="speedVal" class="val">3</span></label>
+        <input id="speed" type="range" min="0" max="10" value="3">
+      </div>
+      <div class="slider-row">
+        <label>TEXT SIZE <span id="sizeVal" class="val">5</span></label>
+        <input id="size" type="range" min="1" max="8" value="5">
+      </div>
+      <div class="slider-row">
+        <label>BRIGHTNESS <span id="brightVal" class="val">60%</span></label>
+        <input id="bright" type="range" min="5" max="100" value="60">
+      </div>
+      <div class="hint">Speed 0 = still text. Dimmer = longer battery.</div>
+    </section>
+
+    <!-- Info -->
+    <section class="panel dashed" style="margin-bottom:0">
+      <span class="tab">CLIP INFO</span>
+      <div class="row">
+        <div class="stat grow">
+          <div class="battery"><div id="battFill" class="fill"></div></div>
+          <span id="batt">--</span>
+        </div>
+        <button id="statusBtn" class="btn cream" disabled>Refresh</button>
+      </div>
+      <div id="log" class="log">&gt; ready_</div>
+    </section>
+  </div>
+
+  <div class="statusbar"><span id="deviceName">no clip</span><span>v1.0</span></div>
+</div>
+
+<script>
+// Nordic UART Service — must match the firmware
+const NUS_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const NUS_RX      = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // phone -> clip
+const NUS_TX      = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // clip -> phone
+
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+let device = null, rxChar = null;
+let writeChain = Promise.resolve();   // Bluetooth can only do one write at a time
+
+// ---------- Saved state (on this phone) ----------
+const defaults = {
+  slot: 0,
+  messages: ['hi :)', '', '', '', ''],
+  fg: '#ffffff', bg: '#000000', speed: 3, size: 5, bright: 60
+};
+let state = defaults;
+try { state = JSON.parse(localStorage.getItem('clipState')) || defaults; } catch (e) {}
+function save() { try { localStorage.setItem('clipState', JSON.stringify(state)); } catch (e) {} }
+
+// ---------- UI helpers ----------
+function log(line) {
+  const el = $('log');
+  el.textContent = ('> ' + line + '\n' + el.textContent).slice(0, 2000);
+}
+function setConnected(on) {
+  $('statusText').textContent = on ? 'CONNECTED' : 'OFFLINE';
+  $('status').classList.toggle('on', on);
+  $('deviceName').textContent = on ? device.name : 'no clip';
+  $('connectBtn').textContent = on ? 'Bye' : 'Connect';
+  for (const id of ['sendBtn', 'clearBtn', 'flipBtn', 'statusBtn']) $(id).disabled = !on;
+}
+
+// Preview mimics the clip: scrolls when text is too wide, at a matching speed
+function renderPreview(text) {
+  const screen = $('screen'), span = $('screenText');
+  const msg = text !== undefined ? text : (state.messages[state.slot] || '(empty)');
+  span.textContent = msg;
+  span.style.color = state.fg;
+  screen.style.background = state.bg;
+  span.style.fontSize = (10 + state.size * 4) + 'px';
+
+  screen.classList.remove('scroll', 'center');
+  span.style.animation = 'none';
+  void span.offsetWidth;  // restart animation
+  span.style.animation = '';
+  const w = span.scrollWidth, box = screen.clientWidth;
+  if (w > box && state.speed > 0) {
+    screen.classList.add('scroll');
+    span.style.setProperty('--from', box + 'px');
+    span.style.setProperty('--to', -w + 'px');
+    span.style.animationDuration = ((w + box) / (state.speed * 25)) + 's';
+  } else {
+    screen.classList.add('center');
+  }
+}
+function renderSlots() {
+  const wrap = $('slots');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const b = document.createElement('button');
+    b.className = 'slot' + (i === state.slot ? ' active' : '') + (state.messages[i] ? ' filled' : '');
+    b.textContent = i + 1;
+    b.setAttribute('aria-label', 'Message slot ' + (i + 1));
+    b.onclick = () => {
+      state.slot = i; save(); renderSlots();
+      $('msg').value = state.messages[i];
+      renderPreview();
+      send('/slot ' + i);
+    };
+    wrap.appendChild(b);
+  }
+}
+function renderAll() {
+  $('fg').value = state.fg; $('bg').value = state.bg;
+  $('speed').value = state.speed; $('speedVal').textContent = state.speed;
+  $('size').value = state.size;   $('sizeVal').textContent = state.size;
+  $('bright').value = state.bright; $('brightVal').textContent = state.bright + '%';
+  $('msg').value = state.messages[state.slot];
+  renderSlots(); renderPreview();
+}
+
+// ---------- Bluetooth ----------
+async function connect() {
+  try {
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: 'HairClip' }],
+      optionalServices: [NUS_SERVICE]
+    });
+    device.addEventListener('gattserverdisconnected', () => { rxChar = null; setConnected(false); log('disconnected'); });
+    $('statusText').textContent = 'CONNECTING...';
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(NUS_SERVICE);
+    rxChar = await service.getCharacteristic(NUS_RX);
+    const txChar = await service.getCharacteristic(NUS_TX);
+    await txChar.startNotifications();
+    txChar.addEventListener('characteristicvaluechanged', e => onReply(dec.decode(e.target.value)));
+    setConnected(true);
+    log('connected to ' + device.name);
+    send('/status');
+  } catch (err) {
+    log('connect failed: ' + err.message);
+    $('statusText').textContent = 'OFFLINE';
+  }
+}
+function disconnect() { if (device && device.gatt.connected) device.gatt.disconnect(); }
+
+function send(text) {
+  if (!rxChar) return;
+  const data = enc.encode(text);
+  writeChain = writeChain
+    .then(() => rxChar.writeValueWithResponse(data))
+    .then(() => log('sent: ' + text))
+    .catch(err => log('send failed: ' + err.message));
+  return writeChain;
+}
+
+function onReply(text) {
+  log('clip: ' + text);
+  const m = text.match(/batt=([\d?]+)%?/);
+  if (m) {
+    const known = m[1] !== '?';
+    $('batt').textContent = known ? m[1] + '%' : 'UNKNOWN';
+    $('battFill').style.width = known ? m[1] + '%' : '0%';
+  }
+}
+
+// ---------- Controls ----------
+$('connectBtn').onclick = () => (device && device.gatt.connected) ? disconnect() : connect();
+
+$('sendBtn').onclick = () => {
+  // Messages can't start with "/" because the clip reads those as commands
+  const text = $('msg').value.trim().replace(/^\/+/, '');
+  if (!text) return;
+  state.messages[state.slot] = text;
+  save(); renderSlots(); renderPreview();
+  send(text);
+};
+$('msg').addEventListener('keydown', e => { if (e.key === 'Enter') $('sendBtn').click(); });
+$('msg').addEventListener('input', () => renderPreview($('msg').value || '(empty)'));
+
+$('clearBtn').onclick = () => {
+  state.messages[state.slot] = ''; save();
+  $('msg').value = ''; renderSlots(); renderPreview();
+  send('/clear');
+};
+$('flipBtn').onclick = () => send('/flip');
+$('statusBtn').onclick = () => send('/status');
+
+const hex = v => v.replace('#', '').toUpperCase();
+$('fg').addEventListener('change', e => { state.fg = e.target.value; save(); renderPreview(); send('/color ' + hex(state.fg)); });
+$('bg').addEventListener('change', e => { state.bg = e.target.value; save(); renderPreview(); send('/bg ' + hex(state.bg)); });
+
+// Palette pulled from the inspo: bubblegum, hot pink, tomato, sunshine, cream, cobalt...
+const quick = ['#ffffff', '#ffb6d9', '#ff4fa3', '#ff4a2e', '#ffd93b', '#fff3d6', '#7cf29a', '#5ee6ff', '#2340d8'];
+for (const c of quick) {
+  const s = document.createElement('button');
+  s.className = 'swatch';
+  s.style.background = c;
+  s.setAttribute('aria-label', 'Text color ' + c);
+  s.onclick = () => { state.fg = c; $('fg').value = c; save(); renderPreview(); send('/color ' + hex(c)); };
+  $('swatches').appendChild(s);
+}
+
+// Sliders: number updates live, command sends when you let go
+function slider(id, key, cmd, suffix = '') {
+  const el = $(id), out = $(id + 'Val');
+  el.addEventListener('input', () => { out.textContent = el.value + suffix; });
+  el.addEventListener('change', () => { state[key] = +el.value; save(); renderPreview(); send(cmd + ' ' + el.value); });
+}
+slider('speed', 'speed', '/speed');
+slider('size', 'size', '/size');
+slider('bright', 'bright', '/bright', '%');
+
+if (!navigator.bluetooth) {
+  $('noBt').hidden = false;
+  $('connectBtn').disabled = true;
+}
+renderAll();
+window.addEventListener('resize', () => renderPreview());
+</script>
+</body>
+</html>
