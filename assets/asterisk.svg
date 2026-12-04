@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="-50 -50 100 100">
+  <!-- The owner's chunky six-arm asterisk: three square-ended bars crossing at the centre. Drawn in
+       black so CSS can use it as a mask and fill it with any token colour. -->
+  <g fill="#000">
+    <rect x="-50" y="-11.5" width="100" height="23"/>
+    <rect x="-50" y="-11.5" width="100" height="23" transform="rotate(60)"/>
+    <rect x="-50" y="-11.5" width="100" height="23" transform="rotate(120)"/>
+  </g>
+</svg>

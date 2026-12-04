@@ -1,445 +1,735 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#ff4fa3">
+<meta name="theme-color" content="#f08db6">
 <title>The Ella Clip</title>
+<script>
+  // Pick the theme before anything paints, so there's no flash of the wrong one.
+  // Saved choice wins; otherwise follow the phone's own light/dark setting.
+  (function () {
+    let t = null;
+    try { t = localStorage.getItem('clipTheme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') {
+      t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Silkscreen&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
+  /* ============================================================
+     Design tokens. Every color in the page comes from here, so
+     the whole theme switch is just swapping this one block.
+     ============================================================ */
   :root {
-    --hot: #ff4fa3;
-    --bubblegum: #ffb6d9;
-    --blush: #ffe3f0;
-    --cobalt: #2340d8;
-    --cream: #fff3d6;
-    --tomato: #ff4a2e;
-    --sun: #ffd93b;
-    --ink: #1a1030;
-    --white: #ffffff;
     --display: "Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif;
-    --pixel: "Silkscreen", ui-monospace, monospace;
-    --body: "Nunito", -apple-system, system-ui, sans-serif;
+    --body: "Inter", -apple-system, system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --radius: 14px;
+    --pill: 999px;
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [data-theme="light"] {
+    color-scheme: light;
+    --page: #f6d6e5;
+    --win: #fff6ec;
+    --win-border: #1f1640;
+    --titlebar: #f08db6;
+    --titlebar-ink: #1f1640;
+    --menubar: #fff3d6;
+    --menubar-ink: #2340d8;
+    --text: #1f1640;
+    --muted: #5b5170;
+    --accent: #2340d8;
+    --accent-ink: #ffffff;
+    --headline: #2340d8;
+    --headline-shadow: #ff8cc6;
+    --headline-small: #2340d8;
+    --headline-small-shadow: #ffb6d9;
+    --panel-1: #ffe3ef;
+    --panel-2: #fff3d6;
+    --panel-3: #fffaf5;
+    --panel-4: #fff3d6;
+    --panel-border: #1f1640;
+    --control: #ffffff;
+    --control-border: #1f1640;
+    --soft: #f1d3e2;
+    --soft-ink: #6b5a78;
+    --badge: #2340d8;
+    --badge-ink: #ffffff;
+    --track: #f4c4d8;
+    --thumb: #ffd23f;
+    --thumb-border: #1f1640;
+    --screen: #1a1030;
+    --screen-border: #1f1640;
+    --screen-label: #d7cde6;
+    --live-dot: #ff8cc6;
+    --log: #1a1030;
+    --log-ink: #7dffb3;
+    --statusbar: #fff3d6;
+    --statusbar-ink: #2340d8;
+    --art-border: #1f1640;
+    --art-shadow: #2340d8;
+    --pill-bg: #fff3d6;
+    --pill-border: #1f1640;
+    --offline: #e2452b;
+    --connected-bg: #dcf7e7;
+    --connected-border: #1f1640;
+    --asterisk: #ff3d96;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --page: #131320;
+    --win: #262638;
+    --win-border: #6d6679;
+    --titlebar: #ff8357;
+    --titlebar-ink: #1f1640;
+    --menubar: #23233a;
+    --menubar-ink: #f6ecdc;
+    --text: #f6ecdc;
+    --muted: #cfc6d4;
+    --accent: #ff8a5c;
+    --accent-ink: #1f1640;
+    --headline: #fbe8cf;
+    --headline-shadow: #c4603f;
+    --headline-small: #ff8a5c;          /* cobalt is too dark on navy, so coral here */
+    --headline-small-shadow: #5a2f4a;
+    --panel-1: #2c2b3f;
+    --panel-2: #2c2b3f;
+    --panel-3: #2c2b3f;
+    --panel-4: #2c2b3f;
+    --panel-border: #6d6679;
+    --control: #262536;
+    --control-border: #6d6679;
+    --soft: #463e4f;
+    --soft-ink: #cdbdc8;
+    --badge: #3346c8;
+    --badge-ink: #ffffff;
+    --track: #565266;
+    --thumb: #ffb08a;
+    --thumb-border: #ffb08a;
+    --screen: #0f0e18;
+    --screen-border: #6d6679;
+    --screen-label: #c9c0d6;
+    --live-dot: #ff8a5c;
+    --log: #15141f;
+    --log-ink: #d8d0e0;
+    --statusbar: #23233a;
+    --statusbar-ink: #f6ecdc;
+    --art-border: #ffb08a;
+    --art-shadow: #5a6ee0;
+    --pill-bg: #3a2f3a;
+    --pill-border: #8a6f74;
+    --offline: #ff8a5c;
+    --connected-bg: #1e3a2e;
+    --connected-border: #29d17a;
+    --asterisk: #ff6fb1;
+  }
 
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
     font-family: var(--body);
-    font-weight: 800;
-    color: var(--ink);
-    background: #8e2496;
-    padding: calc(22px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+    color: var(--text);
+    background: var(--page);
+    padding: calc(20px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
     min-height: 100vh;
+    transition: background-color .25s;
   }
-
-  /* glossy magenta "studio" backdrop */
-  .stage {
-    position: fixed; inset: 0; z-index: -1; overflow: hidden;
-    background:
-      radial-gradient(ellipse 70% 40% at 50% 30%, rgba(255, 200, 245, 0.65), transparent 70%),
-      radial-gradient(ellipse 90% 50% at 50% 105%, rgba(70, 10, 85, 0.85), transparent 70%),
-      linear-gradient(165deg, #e35fd0 0%, #c03cb8 35%, #9a2aa6 65%, #6c1a80 100%);
-  }
-  .stage .ring {
-    position: absolute; border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 0 0 40px rgba(255, 180, 240, 0.25), inset 0 0 40px rgba(255, 180, 240, 0.15);
-  }
-  .stage .r1 { width: 150vw; height: 150vw; left: -25vw; top: 12vh; }
-  .stage .r2 { width: 115vw; height: 115vw; left: -7vw; top: 24vh; border-color: rgba(255,255,255,0.14); }
-  .stage .r3 { width: 190vw; height: 190vw; left: -45vw; top: -6vh; border-width: 26px; border-color: rgba(255,255,255,0.06); }
-  .stage .floor {
-    position: absolute; left: 50%; bottom: -8vh; width: 120vw; height: 30vh; transform: translateX(-50%);
-    border-radius: 50%;
-    background: radial-gradient(ellipse at center, rgba(255, 210, 250, 0.35), transparent 65%);
-  }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
 
   /* ---------- Window chrome ---------- */
   .window {
-    max-width: 520px; margin: 0 auto;
-    background: var(--white);
-    border: 3px solid var(--ink);
-    border-radius: 18px;
-    box-shadow: 6px 6px 0 #4a0f5c, 0 20px 50px rgba(40, 0, 60, 0.45);
+    max-width: 500px; margin: 0 auto;
+    background: var(--win);
+    border: 2px solid var(--win-border);
+    border-radius: var(--radius);
     overflow: hidden;
   }
   .titlebar {
-    display: flex; align-items: center; gap: 8px;
-    padding: 8px 10px;
-    background: linear-gradient(180deg, #ff8cc6 0%, var(--hot) 55%, #e0307f 100%);
-    border-bottom: 3px solid var(--ink);
-    color: var(--white);
-    font-family: var(--pixel); font-size: 13px;
-    text-shadow: 1px 1px 0 var(--ink);
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px 8px 14px;
+    background: var(--titlebar); color: var(--titlebar-ink);
+    border-bottom: 2px solid var(--win-border);
+    font-family: var(--mono); font-weight: 700; font-size: 11px; letter-spacing: .06em;
   }
-  .titlebar .name { flex: 1; letter-spacing: 0.04em; }
-  .ticon { width: 16px; height: 19px; flex: none; filter: drop-shadow(1px 1px 0 var(--ink)); }
-  .winbtn {
-    width: 22px; height: 22px; border-radius: 6px;
-    border: 2px solid var(--ink);
-    background: linear-gradient(180deg, #fff 0%, var(--bubblegum) 100%);
-    display: grid; place-items: center;
-    font-family: var(--pixel); font-size: 11px; color: var(--ink); text-shadow: none;
+  .titlebar .name { flex: 1; }
+  .spark { width: 12px; height: 12px; flex: none; fill: currentColor; }
+
+  /* Sun/moon theme switch: replaces the old fake window buttons */
+  .theme-btn {
+    width: 30px; height: 26px; border-radius: 7px; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+    border: 2px solid var(--titlebar-ink);
+    background: #fff4ea; color: var(--titlebar-ink);
   }
+  .theme-btn svg { width: 15px; height: 15px; }
+  #offBtn svg { width: 13px; height: 13px; display: none; }
+  #offBtn .ic-screen, #offBtn .ic-z { width: 15px; height: 15px; }
+  #offBtn:is([data-state="awake"], [data-state="offline"]) .ic-x,
+  #offBtn[data-state="screen-off"] .ic-screen,
+  #offBtn[data-state="asleep"] .ic-z { display: block; }
+
+  /* ---------- "Turn off?" prompt ---------- */
+  .prompt {
+    width: min(340px, calc(100vw - 40px)); padding: 0;
+    border: 2px solid var(--win-border); border-radius: var(--radius);
+    background: var(--win); color: var(--text);
+    box-shadow: 6px 6px 0 var(--art-shadow);
+    overflow: hidden;
+  }
+  .prompt::backdrop { background: rgba(20, 10, 40, .45); }
+  .prompt-bar {
+    display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+    background: var(--titlebar); color: var(--titlebar-ink);
+    border-bottom: 2px solid var(--win-border);
+    font-family: var(--mono); font-weight: 700; font-size: 11px; letter-spacing: .06em;
+  }
+  .prompt-body { padding: 18px 18px 18px; }
+  .prompt h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
+  .prompt-alt { width: 100%; margin-bottom: 10px; }
+  .prompt p { margin: 0 0 18px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  [data-theme="light"] .icon-sun,
+  [data-theme="dark"] .icon-moon { display: none; }
+
   .menubar {
-    display: flex; gap: 16px; padding: 6px 12px;
-    background: var(--cream);
-    border-bottom: 2px dashed var(--hot);
-    font-family: var(--pixel); font-size: 11px; color: var(--cobalt);
+    display: flex; align-items: center; justify-content: center; padding: 7px 18px;
+    background: var(--menubar); color: var(--menubar-ink);
+    border-bottom: 2px solid var(--win-border);
+    font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing: .06em;
   }
 
-  .content { padding: 16px 14px 18px; position: relative; }
+  /* spoon + fork lying across the middle of the menu bar */
+  .us { width: 190px; max-width: 70%; height: 23px; flex: none; overflow: visible; }
+  .us-heart { fill: var(--asterisk); }
 
-  /* ---------- Header ---------- */
+  /* ---------- Hero ---------- */
   .hero {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    margin-bottom: 16px;
+    display: flex; justify-content: space-between; gap: 14px;
+    padding: 20px 20px 22px;
+    border-bottom: 2px solid var(--win-border);
   }
+  /* Big bubbly "Ella Clip", with a small sticker-style "control panel" under it */
   .logo {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
-    font-weight: 800; font-size: 40px; line-height: 0.95; letter-spacing: -0.02em;
-    color: var(--hot);
-    -webkit-text-stroke: 1.5px var(--ink);
-    text-shadow: 3px 3px 0 var(--sun);
-    margin: 0; letter-spacing: 0.01em;
+    margin: 0; padding-top: 14px;
+    font-family: var(--display); font-weight: 400;
+    font-size: 56px; line-height: 1; letter-spacing: -0.01em;
+    color: var(--headline);
+    text-shadow: 4px 4px 0 var(--headline-shadow);
   }
-  .logo .the { display: block; font-size: 18px; color: var(--cobalt); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--bubblegum); margin-bottom: 2px; }
-  .logo .sub { display: block; font-size: 18px; color: var(--cobalt); -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--bubblegum); margin-top: 2px; }
-  .hero-right { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .cat { width: 96px; height: 116px; overflow: visible; filter: drop-shadow(3px 3px 0 var(--hot)); }
+  /* small "the" above the title, set like the original design's "the" */
+  .logo .the {
+    display: block; margin-bottom: 2px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    font-weight: 800; font-size: 18px; line-height: 1.1; letter-spacing: .01em;
+    color: var(--headline-small);
+    text-shadow: 2px 2px 0 var(--headline-small-shadow);
+  }
+  .logo .sub {
+    display: block; margin-top: 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+    font-weight: 800; font-size: 21px; letter-spacing: 0;
+    color: var(--headline-small);
+    text-shadow: 2px 2px 0 var(--headline-small-shadow);
+  }
+  .hero-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
   .status {
     display: inline-flex; align-items: center; gap: 6px;
-    font-family: var(--pixel); font-size: 10px; color: var(--ink);
-    background: var(--cream); border: 2px solid var(--ink); border-radius: 999px;
-    padding: 4px 10px; margin-top: 8px;
+    font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .06em;
+    color: var(--text);
+    background: var(--pill-bg); border: 2px solid var(--pill-border); border-radius: var(--pill);
+    padding: 5px 10px;
   }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tomato); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--offline); }
   .status.on .dot { background: #29d17a; animation: blink 1.2s steps(2) infinite; }
-  @keyframes blink { 50% { opacity: 0.3; } }
 
-  /* ---------- Glossy buttons ---------- */
-  .btn {
-    font-family: var(--display); font-size: 17px; letter-spacing: 0.02em;
-    color: var(--white);
-    border: 3px solid var(--ink); border-radius: 999px;
-    padding: 10px 18px; cursor: pointer;
-    background: linear-gradient(180deg, #ff9bd0 0%, var(--hot) 50%, #e33586 51%, #ff6db6 100%);
-    box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 3px 3px 0 var(--ink);
-    text-shadow: 1px 1px 0 rgba(26,16,48,0.5);
-    transition: transform 0.06s;
+  /* Connected: the status becomes the big thing, Disconnect shrinks to a small pill */
+  .status, .hero-actions .btn { transition: padding .2s, font-size .2s; }
+  .status.on {
+    font-size: 13px; padding: 11px 16px; gap: 8px;
+    background: var(--connected-bg); border-color: var(--connected-border);
   }
-  .btn:active { transform: translate(2px, 2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.7), 1px 1px 0 var(--ink); }
-  .btn.blue { background: linear-gradient(180deg, #8ea0ff 0%, var(--cobalt) 50%, #1a31b8 51%, #4a63f0 100%); }
-  .btn.cream { color: var(--ink); text-shadow: none; background: linear-gradient(180deg, #fff 0%, var(--cream) 50%, #ffe7ad 51%, #fff6df 100%); }
-  .btn:disabled { filter: grayscale(0.7); opacity: 0.55; }
+  .status.on .dot { width: 9px; height: 9px; }
+  .status.on.screen-off .dot { background: #f5b83d; animation: none; }   /* amber: connected, dark */
+  .status.asleep .dot { background: #8b7cff; }                          /* violet: asleep */
+  .hero-actions.connected .btn {
+    font-size: 12px; padding: 6px 12px;
+    background: var(--soft); color: var(--soft-ink); border-color: transparent;
+  }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  .art {
+    flex: none; align-self: flex-start;
+    width: 118px; aspect-ratio: 113 / 160;
+    border: 2px solid var(--art-border); border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--art-shadow);
+    overflow: hidden; margin-right: 4px;
+  }
+  .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  [data-theme="light"] .art-dark,
+  [data-theme="dark"] .art-light { display: none; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    font-weight: 700; font-size: 14px;
+    border-radius: var(--pill); padding: 11px 18px; cursor: pointer;
+    border: 2px solid var(--control-border);
+    background: var(--control); color: var(--text);
+    transition: transform .06s, opacity .15s;
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-size: 15px; padding: 10px 18px; }
+  .btn.soft { background: var(--soft); color: var(--soft-ink); border-color: transparent; }
+  .btn:disabled { cursor: default; }
+  .btn.primary:disabled { opacity: .55; background: var(--accent); color: var(--accent-ink); }
 
   /* ---------- Panels ---------- */
+  .content { padding: 16px 16px 18px; display: grid; gap: 14px; }
   .panel {
     position: relative;
-    border: 3px solid var(--ink);
-    border-radius: 16px;
-    padding: 34px 14px 14px;
-    margin-bottom: 18px;
-    background: var(--white);
+    border: 2px solid var(--panel-border); border-radius: var(--radius);
+    padding: 12px 10px 12px 16px;
   }
-  .panel .tab {
-    position: absolute; top: -3px; left: 14px;
-    font-family: var(--pixel); font-size: 11px; color: var(--white);
-    background: var(--cobalt);
-    border: 3px solid var(--ink); border-top: none;
-    border-radius: 0 0 10px 10px;
-    padding: 3px 10px 4px;
-    letter-spacing: 0.05em;
-  }
-  /* brush-dash print, inspired by the painted cats */
-  .panel.dashed {
-    background-color: var(--cream);
-  }
-  .panel.pink { background: var(--blush); }
+  /* colors belong to the section, not its position, so they travel when you drag */
+  .panel[data-id="message"] { background: var(--panel-1); }
+  .panel[data-id="colors"]  { background: var(--panel-2); }
+  .panel[data-id="style"]   { background: var(--panel-3); }
+  .panel[data-id="info"]    { background: var(--panel-4); }
 
-  /* ---------- Clip preview (looks like the real clip) ---------- */
-  .clip {
-    position: relative;
-    background: linear-gradient(180deg, #3a2f45, #140d1c);
-    border: 3px solid var(--ink);
-    border-radius: 18px;
-    padding: 9px;
-    margin: 0 4px 14px;
-    box-shadow: 3px 3px 0 var(--hot);
+  .panel-head { display: flex; align-items: center; gap: 4px; }
+  .panel-head h2 { flex: 1; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+  .panel-toggle {
+    width: 100%; display: flex; align-items: center; gap: 10px;
+    padding: 4px 0; border: 0; background: none; cursor: pointer;
+    font: inherit; color: inherit; text-align: left;
   }
-  .clip::after {   /* glass shine */
-    content: ""; position: absolute; left: 14px; right: 40%; top: 11px; height: 10px;
-    border-radius: 999px; background: rgba(255,255,255,0.18); pointer-events: none;
+  .chev {
+    width: 18px; height: 18px; margin-left: auto; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .2s;
   }
+  .panel.collapsed .chev { transform: rotate(-90deg); }
+  .badge {
+    font-family: var(--mono); font-weight: 700; font-size: 10px;
+    color: var(--badge-ink); background: var(--badge);
+    border-radius: 5px; padding: 3px 6px;
+  }
+  .drag {
+    width: 34px; height: 34px; flex: none; padding: 0;
+    display: grid; place-items: center;
+    border: 0; border-radius: 8px; background: none; color: var(--muted);
+    cursor: grab; touch-action: none;   /* touch-action: phone won't scroll the page while you drag */
+  }
+  .drag svg { width: 18px; height: 18px; fill: currentColor; }
+  .drag:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+
+  /* Collapse: animating grid rows from 1fr to 0fr slides the body shut smoothly */
+  .panel-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .25s ease; }
+  .panel-inner { overflow: hidden; min-height: 0; padding-right: 6px; }
+  /* spacers instead of top/bottom padding: padding can't shrink to 0 when collapsed, these can */
+  .panel-inner::before { content: ""; display: block; height: 12px; }
+  .panel-inner::after  { content: ""; display: block; height: 6px; }
+  .panel.collapsed .panel-body { grid-template-rows: 0fr; }
+  .panel.collapsed .panel-inner { visibility: hidden; transition: visibility 0s .25s; }
+
+  /* Lifted while dragging */
+  .panel.dragging {
+    z-index: 5; cursor: grabbing;
+    box-shadow: 0 14px 30px rgba(20, 8, 40, .3);
+  }
+  .panel.dragging .drag { cursor: grabbing; color: var(--accent); }
+  .panel.settling { transition: transform .18s ease; }
+  body.is-dragging { user-select: none; -webkit-user-select: none; }
+  .label {
+    display: block; margin: 0 0 7px;
+    font-family: var(--mono); font-weight: 500; font-size: 9.5px; letter-spacing: .12em;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .hint { margin: 14px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .note { margin: 14px 0 0; font-size: 12.5px; font-weight: 700; color: var(--accent); }
+
+  /* ---------- Message ---------- */
+  .slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 16px; }
+  .slot {
+    position: relative; height: 38px; cursor: pointer;
+    border-radius: var(--pill); border: 1.5px solid var(--control-border);
+    background: var(--control); color: var(--text);
+    font-weight: 800; font-size: 15px;
+  }
+  /* Chunky six-arm asterisk (from mypolemagazine) off the top-right corner =
+     the slot the clip is showing right now (the one you sent). It's an SVG used as
+     a mask, so CSS picks its color; it sits outside the pill so it reads on any slot.
+     Same shape as assets/asterisk.svg, inlined: masks from separate files are blocked
+     when the page is opened straight from disk. */
+  :root { --asterisk-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg%3E%3Crect x='-50' y='-11.5' width='100' height='23'/%3E%3Crect x='-50' y='-11.5' width='100' height='23' transform='rotate(60)'/%3E%3Crect x='-50' y='-11.5' width='100' height='23' transform='rotate(120)'/%3E%3C/g%3E%3C/svg%3E"); }
+  .slot.on-clip::after {
+    content: ""; position: absolute; top: -8px; right: -4px;
+    width: 17px; height: 17px; background: var(--asterisk);
+    -webkit-mask: var(--asterisk-shape) center / contain no-repeat;
+    mask: var(--asterisk-shape) center / contain no-repeat;
+  }
+  .slot.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .preview {
+    background: var(--screen); border: 2px solid var(--screen-border); border-radius: 10px;
+    padding: 12px 12px 0; margin-bottom: 16px;
+  }
+  .preview-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-weight: 700; font-size: 9px; letter-spacing: .08em;
+    color: var(--screen-label);
+  }
+  /* the whole box takes the clip's background color; labels flip dark on light colors */
+  .preview.light-bg .preview-bar { color: rgba(26, 16, 48, .7); }
+  .preview-bar .live { display: flex; align-items: center; gap: 7px; }
+  .preview-bar .live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--live-dot); }
+
   .screen {
-    height: 70px; border-radius: 9px; overflow: hidden;
+    height: 100px; margin: 0 -12px; border-radius: 0 0 8px 8px; overflow: hidden;
     display: flex; align-items: center;
-    font-family: ui-monospace, Menlo, monospace; font-weight: 700;
+    font-family: var(--mono); font-weight: 700;
     white-space: nowrap; position: relative;
   }
-  .screen span { display: inline-block; padding: 0 12px; }
+  .screen span { display: inline-block; line-height: 1; }
   .screen.center { justify-content: center; }
   .screen.scroll span { animation: marquee linear infinite; }
   @keyframes marquee { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
 
-  /* speech bubble */
-  .bubble {
-    position: relative; display: inline-block;
-    font-family: var(--pixel); font-size: 10px; color: var(--ink);
-    background: var(--white);
-    border: 2px solid var(--ink); border-radius: 14px;
-    padding: 6px 10px; margin: 0 0 10px 6px;
-  }
-  .bubble::after {
-    content: ""; position: absolute; left: 18px; bottom: -8px;
-    width: 12px; height: 12px; background: var(--white);
-    border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
-    transform: rotate(45deg);
-  }
-
-  /* ---------- Slots: round bubble picker ---------- */
-  .slots { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
-  .slot {
-    width: 52px; height: 52px; border-radius: 50%;
-    border: 3px solid var(--ink);
-    font-family: var(--display); font-size: 20px; color: var(--hot);
-    background:
-      radial-gradient(circle at 35% 30%, rgba(255,255,255,0.95) 0 18%, transparent 19%),
-      var(--white);
-    box-shadow: 2px 2px 0 var(--ink);
-    cursor: pointer; position: relative;
-  }
-  .slot.filled::before {
-    content: ""; position: absolute; right: 2px; top: 2px;
-    width: 9px; height: 9px; border-radius: 50%; background: var(--cobalt); border: 2px solid var(--white);
-  }
-  .slot.active {
-    color: var(--white);
-    background:
-      radial-gradient(circle at 35% 30%, rgba(255,255,255,0.8) 0 16%, transparent 17%),
-      linear-gradient(180deg, #ff9bd0, var(--hot));
-    transform: scale(1.08);
-  }
-
-  .field {
-    font-family: var(--body); font-weight: 800; font-size: 16px; color: var(--ink);
-    width: 100%; padding: 12px 14px;
-    border: 3px solid var(--ink); border-radius: 14px;
-    background: var(--white);
-    box-shadow: inset 2px 2px 0 var(--blush);
-  }
-  .field:focus { outline: none; border-color: var(--hot); }
   .row { display: flex; gap: 10px; align-items: center; }
   .grow { flex: 1; }
-  .hint { font-family: var(--pixel); font-size: 9px; color: var(--cobalt); margin-top: 10px; line-height: 1.5; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field {
+    width: 100%; padding: 10px 12px;
+    font: 600 14px var(--body); color: var(--text);
+    background: var(--control);
+    border: 1.5px solid var(--control-border); border-radius: 8px;
+  }
+  .field::placeholder { color: var(--muted); opacity: .7; }
+  .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 
-  /* ---------- Colors: glossy circles ---------- */
-  .pickers { display: flex; gap: 12px; margin-bottom: 14px; }
-  .picker {
-    flex: 1; display: flex; align-items: center; gap: 10px;
-    background: var(--white); border: 3px solid var(--ink); border-radius: 14px; padding: 8px 10px;
-    font-family: var(--pixel); font-size: 10px;
+  /* ---------- Colors ---------- */
+  .target {
+    display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 16px;
+    border: 1.5px solid var(--control-border); border-radius: var(--pill); overflow: hidden;
+    background: var(--control);
   }
-  .picker input[type=color] {
-    -webkit-appearance: none; appearance: none;
-    width: 40px; height: 40px; border-radius: 50%;
-    border: 3px solid var(--ink); padding: 0; background: none; cursor: pointer;
+  .target button {
+    padding: 8px 0; border: 0; cursor: pointer; background: none;
+    font-size: 13px; font-weight: 600; color: var(--text);
   }
-  .picker input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
-  .picker input[type=color]::-webkit-color-swatch { border: none; border-radius: 50%; }
-  .swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+  .target button.on { background: var(--accent); color: var(--accent-ink); }
+  .target button:focus-visible { outline-offset: -4px; }
+
+  .swatches { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; }
   .swatch {
-    aspect-ratio: 1; border-radius: 50%; padding: 0; cursor: pointer;
-    border: 2px solid var(--ink);
-    box-shadow: inset -3px -3px 0 rgba(0,0,0,0.12), 1px 1px 0 var(--ink);
-    position: relative;
+    height: 32px; border-radius: 12px; padding: 0; cursor: pointer;
+    border: 1px solid rgba(0,0,0,.35);
+    display: grid; place-items: center;
   }
-  .swatch::after {
-    content: ""; position: absolute; left: 22%; top: 18%; width: 28%; height: 22%;
-    border-radius: 50%; background: rgba(255,255,255,0.75);
+  .swatch svg { width: 14px; height: 14px; opacity: 0; }
+  .swatch.selected { border: 2px solid var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .swatch.selected svg { opacity: 1; }
+  /* Last swatch: any color you like. Rainbow until a custom color is picked,
+     then it shows that color with the check mark. The real color input is
+     invisible on top of it, so tapping opens the phone's own color picker. */
+  .swatch.custom {
+    position: relative; overflow: hidden;
+    background: conic-gradient(#ff3d96, #ffd23f, #7ce39a, #5ee6ff, #2340d8, #ff3d96);
   }
+  .swatch.custom input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; border: 0; padding: 0;
+  }
+  .swatch.custom svg { grid-area: 1 / 1; }
+
+  /* Saved colors: each sits in a wrapper so it can carry a little remove button */
+  /* "Choose a swatch" with the Add button on the right */
+  .swatch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+  .swatch-head .label { margin: 0; }
+  .add-btn {
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    padding: 4px 12px; border-radius: var(--pill); border: 0;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .add-btn:disabled { background: var(--soft); color: var(--soft-ink); cursor: default; }
+  .swatches { row-gap: 10px; }   /* room for the × buttons when it wraps into more rows */
+  .saved { position: relative; display: grid; }
+  .saved .del {
+    position: absolute; top: -5px; right: -5px; z-index: 1;
+    width: 16px; height: 16px; padding: 0; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center;
+    background: var(--control); color: var(--text); border: 1.5px solid var(--control-border);
+  }
+  .saved .del svg { width: 7px; height: 7px; stroke: currentColor; }   /* + and check share the middle instead of stacking */
+  .swatch.custom .plus { width: 14px; height: 14px; opacity: 1; stroke: #fff; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.6)); }
+  .swatch.custom.selected .plus { display: none; }
 
   /* ---------- Sliders ---------- */
-  .slider-row { margin-bottom: 16px; }
-  .slider-row:last-of-type { margin-bottom: 4px; }
+  .slider-row + .slider-row { margin-top: 18px; }
   .slider-row label {
     display: flex; justify-content: space-between; align-items: center;
-    font-family: var(--pixel); font-size: 11px; margin-bottom: 8px;
+    font-size: 13.5px; font-weight: 600; margin-bottom: 10px;
   }
   .val {
-    font-family: var(--display); font-size: 15px; color: var(--white);
-    background: var(--cobalt); border: 2px solid var(--ink); border-radius: 999px;
-    padding: 1px 10px; min-width: 44px; text-align: center;
+    font-family: var(--mono); font-weight: 700; font-size: 11px;
+    color: var(--badge-ink); background: var(--badge);
+    border-radius: var(--pill); padding: 2px 8px; min-width: 24px; text-align: center;
   }
+  /* --pct is set from JS so the part left of the thumb fills in */
   input[type=range] {
-    -webkit-appearance: none; appearance: none; width: 100%; height: 16px;
-    border: 3px solid var(--ink); border-radius: 999px;
-    background: repeating-linear-gradient(90deg, var(--bubblegum) 0 10px, var(--white) 10px 20px);
+    -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 0;
+    background: transparent; cursor: pointer; --pct: 50%;
   }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 5px; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent) var(--pct), var(--track) var(--pct));
+  }
+  input[type=range]::-moz-range-track { height: 5px; border-radius: 99px; background: var(--track); }
+  input[type=range]::-moz-range-progress { height: 5px; border-radius: 99px; background: var(--accent); }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none;
-    width: 30px; height: 30px; border-radius: 50%;
-    border: 3px solid var(--ink);
-    background: radial-gradient(circle at 35% 30%, #fff 0 18%, transparent 19%), linear-gradient(180deg, #ffe680, var(--sun));
-    box-shadow: 2px 2px 0 var(--ink);
+    width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%;
+    background: var(--thumb); border: 1.5px solid var(--thumb-border);
   }
   input[type=range]::-moz-range-thumb {
-    width: 26px; height: 26px; border-radius: 50%;
-    border: 3px solid var(--ink); background: var(--sun);
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--thumb); border: 1.5px solid var(--thumb-border);
   }
 
-  /* ---------- Info / log ---------- */
-  .stat {
-    display: flex; align-items: center; gap: 10px;
-    font-family: var(--pixel); font-size: 11px;
-  }
+  /* ---------- Clip info ---------- */
+  .stat { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
   .battery {
-    width: 58px; height: 24px; border: 3px solid var(--ink); border-radius: 6px;
-    position: relative; background: var(--white); padding: 2px;
+    width: 22px; height: 11px; border: 1.5px solid var(--text); border-radius: 3px;
+    position: relative; padding: 1px;
   }
-  .battery::after { content: ""; position: absolute; right: -7px; top: 5px; width: 4px; height: 8px; background: var(--ink); border-radius: 0 2px 2px 0; }
-  .battery .fill { height: 100%; width: 0%; border-radius: 2px; background: repeating-linear-gradient(90deg, #29d17a 0 6px, #1fb366 6px 8px); }
+  .battery::after { content: ""; position: absolute; right: -4px; top: 2.5px; width: 2px; height: 4px; background: var(--text); border-radius: 0 1px 1px 0; }
+  .battery .fill { height: 100%; width: 0%; border-radius: 1px; background: #29d17a; }
   .log {
-    margin-top: 12px; height: 92px; overflow-y: auto;
-    font-family: var(--pixel); font-size: 9px; line-height: 1.6;
-    color: #7dffb3; background: var(--ink);
-    border: 3px solid var(--ink); border-radius: 10px; padding: 8px 10px;
+    margin-top: 14px; height: 50px; overflow-y: auto;
+    font-family: var(--mono); font-weight: 500; font-size: 11px; line-height: 1.6;
+    color: var(--log-ink); background: var(--log);
+    border-radius: 6px; padding: 8px 12px;
     white-space: pre-wrap;
   }
 
+  .power-label { margin-top: 18px; }
+
   .warn {
-    font-family: var(--pixel); font-size: 10px; line-height: 1.6;
-    background: var(--sun); border: 3px solid var(--ink); border-radius: 14px;
-    padding: 10px 12px; margin-bottom: 16px;
+    font-size: 12.5px; font-weight: 600; line-height: 1.5;
+    background: #ffd93b; color: #1f1640; border: 2px solid #1f1640; border-radius: 10px;
+    padding: 10px 12px;
   }
 
-  /* ---------- Sparkles (drawn, not emoji) ---------- */
-  .sparkle { position: absolute; pointer-events: none; width: var(--s, 22px); height: var(--s, 22px); }
-  .sparkle path { fill: var(--c, var(--sun)); stroke: var(--ink); stroke-width: 1.5; }
-  .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
-  @keyframes twinkle { 0%,100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(0.7) rotate(20deg); } }
-
   .statusbar {
-    display: flex; justify-content: space-between;
-    padding: 6px 12px; background: var(--cream); border-top: 2px solid var(--ink);
-    font-family: var(--pixel); font-size: 9px; color: var(--cobalt);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px; background: var(--statusbar); color: var(--statusbar-ink);
+    border-top: 2px solid var(--win-border);
+    font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .08em;
+  }
+  .statusbar .left { display: flex; align-items: center; gap: 12px; }
+  .statusbar .left::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* ---------- Offline: grey out every control until a clip connects ---------- */
+  /* (message box + slot buttons stay usable: you can write messages before connecting) */
+  .offline .content :is(.btn:not(#sendBtn)) {
+    filter: grayscale(1);
+    opacity: .4;
+    cursor: not-allowed;
+    transition: opacity .2s, filter .2s;
+  }
+
+  @media (max-width: 400px) {
+    .logo { font-size: 38px; }
+    .art { width: 96px; }
+    .swatches { grid-template-columns: repeat(6, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .status.on .dot { animation: none; }
   }
 </style>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <pattern id="brush" width="16" height="16" patternUnits="userSpaceOnUse">
-      <rect width="16" height="16" fill="#fff3d6"/>
-      <rect x="2" y="2" width="3.2" height="7" rx="1.6" fill="#2340d8" transform="rotate(-20 3.6 5.5)"/>
-      <rect x="10" y="8" width="3" height="6.5" rx="1.5" fill="#2340d8" transform="rotate(15 11.5 11)"/>
-    </pattern>
-    <path id="catBody" d="M32 116 C22 112 20 90 30 72 C36 60 44 52 48 46 L44 24 L55 35 L63 34 L71 20 L72 40 C79 48 77 58 69 62 C75 74 79 92 77 108 C77 113 73 116 67 116 Z"/>
-    <path id="catTail" d="M34 112 C12 112 2 90 10 68 C16 52 11 38 3 30"/>
     <symbol id="spark" viewBox="0 0 24 24"><path d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
 
-<div class="stage"><div class="ring r3"></div><div class="ring r1"></div><div class="ring r2"></div><div class="floor"></div></div>
-
 <div class="window">
   <div class="titlebar">
-    <svg class="ticon" viewBox="0 0 100 120"><use href="#catBody" fill="#fff"/><use href="#catTail" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg><span class="name">TheEllaClip.exe</span>
-    <span class="winbtn">_</span><span class="winbtn">□</span><span class="winbtn">x</span>
+    <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
+    <span class="name">THEELLACLIP.EXE</span>
+    <button id="themeBtn" class="theme-btn" type="button" aria-label="Switch to dark mode">
+      <!-- moon: shown in light mode -->
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+      <!-- sun: shown in dark mode -->
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+    </button>
+    <!-- × = turn the clip off (asks first) -->
+    <button id="offBtn" class="theme-btn" type="button" data-state="offline" aria-label="Turn off the clip" aria-haspopup="dialog">
+      <!-- awake / no clip: × -->
+      <svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <!-- screen off: a little screen with a slash -->
+      <svg class="ic-screen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M4 20L20 4"/></svg>
+      <!-- asleep: z -->
+      <svg class="ic-z" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9l-9 11h9"/><path d="M15 3.5h5l-5 6h5"/></svg>
+    </button>
   </div>
-  <div class="menubar"><span>File</span><span>Edit</span><span>Style</span><span>Help</span></div>
+  <div class="menubar">
+    <!-- us: a spoon and a fork lying sideways, handles meeting at a heart -->
+    <svg class="us" viewBox="0 0 200 24" role="img" aria-label="A spoon and a fork meeting at a heart">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <!-- spoon: bowl on the left, handle toward the middle -->
+        <ellipse cx="15" cy="12" rx="11" ry="6.4"/>
+        <path d="M26 12.2 C40 12.8 60 11.4 88 12"/>
+        <!-- fork: handle from the middle, tines on the right -->
+        <path d="M112 12 C140 11.4 158 12.8 167 12"/>
+        <path d="M167 12 C172 12 173.5 6 178 6 M167 12 C172 12 173.5 18 178 18 M178 6 L178 18"/>
+        <path d="M178 6 L196 6 M178 10 L195 10 M178 14 L195 14 M178 18 L196 18"/>
+      </g>
+      <path class="us-heart" d="M100 17.5 C95.2 14.3 93.6 10.6 95.9 8.4 C97.7 6.7 99.5 7.7 100 9.4 C100.5 7.7 102.3 6.7 104.1 8.4 C106.4 10.6 104.8 14.3 100 17.5 Z"/>
+    </svg>
+  </div>
 
-  <div class="content">
-    <svg class="sparkle twinkle" style="--s:26px; --c:var(--sun); right:16px; top:8px"><use href="#spark"/></svg>
-    <svg class="sparkle twinkle" style="--s:14px; --c:var(--hot); right:48px; top:34px; animation-delay:.8s"><use href="#spark"/></svg>
-
-    <div class="hero">
-      <div>
-        <h1 class="logo"><small class="the">the</small>Ella<br>Clip<small class="sub">control panel</small></h1>
+  <header class="hero">
+    <div class="hero-text">
+      <h1 class="logo"><span class="the">the</span>Ella Clip<span class="sub">control panel</span></h1>
+      <div class="hero-actions">
         <div id="status" class="status"><span class="dot"></span><span id="statusText">OFFLINE</span></div>
-      </div>
-      <div class="hero-right">
-        <svg class="cat" viewBox="0 0 100 120" aria-hidden="true">
-          <use href="#catTail" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/>
-          <use href="#catBody" fill="url(#brush)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-          <use href="#catTail" fill="none" stroke="url(#brush)" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="65" cy="45" r="2.2" fill="var(--ink)"/>
-        </svg>
-        <button id="connectBtn" class="btn">Connect</button>
+        <button id="connectBtn" class="btn primary">Connect</button>
       </div>
     </div>
+    <div class="art">
+      <img class="art-light" src="assets/cat-light.png" alt="Painted cream cat with blue stripes on pink">
+      <img class="art-dark" src="assets/cat-dark.png" alt="Painted white cat with blue stripes on red">
+    </div>
+  </header>
 
+  <main class="content">
     <div id="noBt" class="warn" hidden>
       This browser can't do Bluetooth. On iPhone, open this page in the free Bluefy app. On Android, use Chrome.
     </div>
 
     <!-- Message -->
-    <section class="panel pink">
-      <span class="tab">MESSAGE</span>
+    <section class="panel" data-id="message">
+      <div class="panel-head">
+        <h2><button class="panel-toggle panel-ctl" aria-expanded="true" aria-controls="body-message"><span class="badge">01</span>Message<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <button class="drag panel-ctl" aria-label="Move Message section (arrow keys)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
+      </div>
+      <div class="panel-body" id="body-message"><div class="panel-inner">
+      <span class="label">Message slots</span>
       <div class="slots" id="slots"></div>
-      <div class="bubble">live preview!</div>
-      <div class="clip"><div id="screen" class="screen center"><span id="screenText">hi :)</span></div></div>
+      <div class="preview">
+        <div class="preview-bar"><span class="live">LIVE PREVIEW</span><span>CLIP DISPLAY</span></div>
+        <div id="screen" class="screen center"><span id="screenText">hi :)</span></div>
+      </div>
+      <label class="label" for="msg">Message text</label>
       <div class="row">
         <input id="msg" class="field grow" type="text" maxlength="200" placeholder="type something cute..." autocomplete="off">
-        <button id="sendBtn" class="btn" disabled>Send</button>
+        <button id="sendBtn" class="btn primary">Connect</button>
       </div>
-      <div class="row" style="margin-top:12px">
-        <button id="clearBtn" class="btn cream grow" disabled>Clear</button>
-        <button id="flipBtn" class="btn blue grow" disabled>Flip</button>
+      <div class="two" style="margin-top:14px">
+        <button id="clearBtn" class="btn" disabled>Clear</button>
+        <button id="flipBtn" class="btn" disabled>Flip</button>
       </div>
-      <div class="hint">Letters, numbers + symbols only. Emojis won't show on the clip yet.</div>
+      <p id="connectNote" class="note">Connect your clip to send messages by typing</p>
+      </div></div>
     </section>
 
     <!-- Colors -->
-    <section class="panel dashed">
-      <span class="tab">COLORS</span>
-      <svg class="sparkle twinkle" style="--s:18px; --c:var(--hot); right:12px; top:8px; animation-delay:.4s"><use href="#spark"/></svg>
-      <div class="pickers">
-        <label class="picker"><input id="fg" type="color" value="#ffffff">TEXT</label>
-        <label class="picker"><input id="bg" type="color" value="#000000">BACK</label>
+    <section class="panel" data-id="colors">
+      <div class="panel-head">
+        <h2><button class="panel-toggle panel-ctl" aria-expanded="true" aria-controls="body-colors"><span class="badge">02</span>Colors<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <button class="drag panel-ctl" aria-label="Move Colors section (arrow keys)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
+      </div>
+      <div class="panel-body" id="body-colors"><div class="panel-inner">
+      <div class="target" role="radiogroup" aria-label="Swatches change">
+        <button id="tgtFg" class="on" role="radio" aria-checked="true">Text</button>
+        <button id="tgtBg" role="radio" aria-checked="false">Background</button>
+      </div>
+      <div class="swatch-head">
+        <span class="label">Choose a swatch</span>
+        <button id="addColor" class="add-btn" type="button">+ Add</button>
       </div>
       <div class="swatches" id="swatches"></div>
+      </div></div>
     </section>
 
     <!-- Style -->
-    <section class="panel">
-      <span class="tab">STYLE</span>
+    <section class="panel" data-id="style">
+      <div class="panel-head">
+        <h2><button class="panel-toggle panel-ctl" aria-expanded="true" aria-controls="body-style"><span class="badge">03</span>Style<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <button class="drag panel-ctl" aria-label="Move Style section (arrow keys)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
+      </div>
+      <div class="panel-body" id="body-style"><div class="panel-inner">
       <div class="slider-row">
-        <label>SCROLL SPEED <span id="speedVal" class="val">3</span></label>
+        <label for="speed">Scroll speed <span id="speedVal" class="val">3</span></label>
         <input id="speed" type="range" min="0" max="10" value="3">
       </div>
       <div class="slider-row">
-        <label>TEXT SIZE <span id="sizeVal" class="val">5</span></label>
+        <label for="size">Text size <span id="sizeVal" class="val">5</span></label>
         <input id="size" type="range" min="1" max="8" value="5">
       </div>
       <div class="slider-row">
-        <label>BRIGHTNESS <span id="brightVal" class="val">60%</span></label>
+        <label for="bright">Brightness <span id="brightVal" class="val">60%</span></label>
         <input id="bright" type="range" min="5" max="100" value="60">
       </div>
-      <div class="hint">Speed 0 = still text. Dimmer = longer battery.</div>
+      <p class="hint">Lower brightness saves battery.</p>
+      </div></div>
     </section>
 
     <!-- Info -->
-    <section class="panel dashed" style="margin-bottom:0">
-      <span class="tab">CLIP INFO</span>
+    <section class="panel" data-id="info">
+      <div class="panel-head">
+        <h2><button class="panel-toggle panel-ctl" aria-expanded="true" aria-controls="body-info"><span class="badge">04</span>Clip info<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <button class="drag panel-ctl" aria-label="Move Clip info section (arrow keys)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button>
+      </div>
+      <div class="panel-body" id="body-info"><div class="panel-inner">
       <div class="row">
         <div class="stat grow">
           <div class="battery"><div id="battFill" class="fill"></div></div>
-          <span id="batt">--</span>
+          <span>Battery: <span id="batt">–</span></span>
         </div>
-        <button id="statusBtn" class="btn cream" disabled>Refresh</button>
+        <button id="statusBtn" class="btn soft" disabled>Refresh</button>
       </div>
-      <div id="log" class="log">&gt; ready_</div>
+      <span class="label power-label">Power</span>
+      <div class="two">
+        <button id="screenBtn" class="btn" aria-pressed="false">Screen off</button>
+        <button id="sleepBtn" class="btn">Sleep</button>
+      </div>
+      <p class="hint">Screen off goes dark but stays connected, so you can turn it back on here. Sleep is as close to off as the clip gets: press the clip's BOOT button to wake it.</p>
+      <div id="log" class="log">&gt; READY_</div>
+      </div></div>
     </section>
-  </div>
+  </main>
 
-  <div class="statusbar"><span id="deviceName">no clip</span><span>v1.0</span></div>
+  <div class="statusbar"><span id="deviceName" class="left">NO CLIP</span><span>V1.0</span></div>
 </div>
+
+<!-- "Turn off?" prompt, styled like a little window -->
+<dialog id="offDialog" class="prompt" aria-labelledby="offTitle">
+  <div class="prompt-bar">
+    <svg class="spark" aria-hidden="true"><use href="#spark"/></svg>
+    <span>INFO</span>
+  </div>
+  <div class="prompt-body">
+    <h3 id="offTitle">Turn off the clip?</h3>
+    <p id="offText">It goes into deep sleep, as close to off as it gets, and disconnects. To wake it, press the BOOT button on the clip, then tap Connect.</p>
+    <button id="offAlt" class="btn prompt-alt" type="button" hidden></button>
+    <div class="two">
+      <button id="offNo" class="btn" type="button">Cancel</button>
+      <button id="offYes" class="btn primary" type="button">Yes, turn off</button>
+    </div>
+  </div>
+</dialog>
 
 <script>
 // Nordic UART Service — must match the firmware
@@ -454,6 +744,20 @@ const dec = new TextDecoder();
 let device = null, rxChar = null;
 let writeChain = Promise.resolve();   // Bluetooth can only do one write at a time
 
+// ---------- Theme (sun / moon) ----------
+const themeColors = { light: '#f08db6', dark: '#ff8357' };  // phone status bar tint
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = themeColors[t];
+  $('themeBtn').setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+}
+$('themeBtn').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('clipTheme', next); } catch (e) {}
+};
+applyTheme(document.documentElement.dataset.theme);
+
 // ---------- Saved state (on this phone) ----------
 const defaults = {
   slot: 0,
@@ -462,6 +766,25 @@ const defaults = {
 };
 let state = defaults;
 try { state = JSON.parse(localStorage.getItem('clipState')) || defaults; } catch (e) {}
+// unsent[i] = slot i was edited on the phone and hasn't been sent to the clip yet.
+// Those slots win over the clip's copy when it connects, so drafts aren't overwritten.
+if (!Array.isArray(state.unsent)) state.unsent = [false, false, false, false, false];
+// Your swatches. Starts as the preset colors; Add puts colors on the end, × removes any.
+const PRESETS = ['#000000', '#ffffff', '#ffb6d9', '#ff3d96', '#ff4a2e', '#ffd23f', '#fff0cf', '#7ce39a', '#5ee6ff', '#2340d8'];
+// asleep = the app put the clip to sleep and it disconnected right after.
+// A sleeping clip can't report anything, so this is the app's best guess,
+// cleared the next time the clip connects.
+if (typeof state.asleep !== 'boolean') state.asleep = false;
+if (!Array.isArray(state.palette)) {
+  state.palette = [...PRESETS, ...(state.saved || []).filter(c => !PRESETS.includes(c))];
+}
+delete state.saved;   // "My colors" from an earlier version now lives in the palette
+// onClip = which slot the clip is displaying right now. Only known while connected
+// (the clip confirms it on connect), so it's null whenever the clip is offline and
+// no asterisk shows. Not saved: an old guess would be wrong after the button is used.
+let onClip = null;
+delete state.onClip;   // drop the saved value an earlier version kept
+function markOnClip(i) { onClip = i; renderSlots(); }
 function save() { try { localStorage.setItem('clipState', JSON.stringify(state)); } catch (e) {} }
 
 // ---------- UI helpers ----------
@@ -470,34 +793,61 @@ function log(line) {
   el.textContent = ('> ' + line + '\n' + el.textContent).slice(0, 2000);
 }
 function setConnected(on) {
-  $('statusText').textContent = on ? 'CONNECTED' : 'OFFLINE';
   $('status').classList.toggle('on', on);
-  $('deviceName').textContent = on ? device.name : 'no clip';
-  $('connectBtn').textContent = on ? 'Bye' : 'Connect';
-  for (const id of ['sendBtn', 'clearBtn', 'flipBtn', 'statusBtn']) $(id).disabled = !on;
+  $('deviceName').textContent = on ? (device.name || 'clip').toUpperCase() : 'NO CLIP';
+  $('connectBtn').textContent = on ? 'Disconnect' : 'Connect';
+  document.querySelector('.hero-actions').classList.toggle('connected', on);
+  $('connectNote').hidden = on;
+  renderPower();
+  // Offline: grey out and switch off every field and button in the panels
+  // (Connect and the theme switch live outside .content, so they stay usable)
+  document.body.classList.toggle('offline', !on);
+  if (!on && onClip !== null) markOnClip(null);   // offline: we can't know what's displayed
+  // Always usable: collapse/drag controls (.panel-ctl), the message box, the slot
+  // buttons, and the whole Colors and Style sections, so you can set everything up
+  // before the clip connects (it gets your colors and style when it does).
+  // Only Clear, Flip and Refresh need the clip itself.
+  for (const el of document.querySelectorAll('.content :is(input, button):not(.panel-ctl, .slot, #msg, #sendBtn, [data-id="colors"] *, [data-id="style"] *)')) el.disabled = !on;
+  // Offline, the Send button becomes a Connect button, so you can connect right
+  // where you're writing instead of scrolling back up.
+  $('sendBtn').textContent = on ? 'Send' : 'Connect';
+  $('sendBtn').disabled = !on && !navigator.bluetooth;
 }
 
-// Preview mimics the clip: scrolls when text is too wide, at a matching speed
+// Preview mimics the clip. The clip's screen is 320 px wide, its font is
+// 6 px per letter times the text size, and it moves `speed` px every frame
+// (~50 frames/s). Same rules here, scaled to the preview's width.
+const CLIP_W = 320, CLIP_FPS = 50;
+// 0 (black) .. 255 (white): how bright a "#rrggbb" color looks
+const luminance = c => parseInt(c.slice(1, 3), 16) * .299 + parseInt(c.slice(3, 5), 16) * .587 + parseInt(c.slice(5, 7), 16) * .114;
 function renderPreview(text) {
   const screen = $('screen'), span = $('screenText');
   const msg = text !== undefined ? text : (state.messages[state.slot] || '(empty)');
+  const box = screen.clientWidth, scale = box / CLIP_W;
   span.textContent = msg;
   span.style.color = state.fg;
-  screen.style.background = state.bg;
-  span.style.fontSize = (10 + state.size * 4) + 'px';
+  const preview = screen.parentElement;
+  preview.style.background = state.bg;
+  preview.classList.toggle('light-bg', luminance(state.bg) > 150);
+  // monospace letters are ~0.6em wide, so 10 × size gives 6 × size px per letter
+  span.style.fontSize = (10 * state.size * scale) + 'px';
+  span.style.paddingLeft = '0';
 
   screen.classList.remove('scroll', 'center');
   span.style.animation = 'none';
   void span.offsetWidth;  // restart animation
   span.style.animation = '';
-  const w = span.scrollWidth, box = screen.clientWidth;
-  if (w > box && state.speed > 0) {
+  if (state.speed > 0) {
+    // Like the clip: any speed above 0 scrolls, short messages too
+    const w = span.scrollWidth;
     screen.classList.add('scroll');
     span.style.setProperty('--from', box + 'px');
     span.style.setProperty('--to', -w + 'px');
-    span.style.animationDuration = ((w + box) / (state.speed * 25)) + 's';
-  } else {
+    span.style.animationDuration = ((w + box) / (state.speed * CLIP_FPS * scale)) + 's';
+  } else if (span.scrollWidth <= box) {
     screen.classList.add('center');
+  } else {
+    span.style.paddingLeft = (4 * scale) + 'px';  // too long + still: clip pins it to the left
   }
 }
 function renderSlots() {
@@ -505,25 +855,51 @@ function renderSlots() {
   wrap.innerHTML = '';
   for (let i = 0; i < 5; i++) {
     const b = document.createElement('button');
-    b.className = 'slot' + (i === state.slot ? ' active' : '') + (state.messages[i] ? ' filled' : '');
+    b.className = 'slot' + (i === state.slot ? ' active' : '') + (i === onClip ? ' on-clip' : '');
     b.textContent = i + 1;
-    b.setAttribute('aria-label', 'Message slot ' + (i + 1));
+    b.setAttribute('aria-label', 'Message slot ' + (i + 1) + (i === onClip ? ', showing on clip' : ''));
+    b.setAttribute('aria-pressed', i === state.slot);
     b.onclick = () => {
       state.slot = i; save(); renderSlots();
       $('msg').value = state.messages[i];
       renderPreview();
-      send('/slot ' + i);
+      // Only opens the slot for editing. The clip keeps showing what it was
+      // showing until you press Send (or Clear) for this slot.
     };
     wrap.appendChild(b);
   }
 }
+// Check mark goes on the swatch matching the color the TEXT/BACKGROUND switch points at
+function renderSwatches() {
+  const current = state[swatchTarget].toLowerCase();
+  let matched = false;
+  for (const s of document.querySelectorAll('#swatches button.swatch')) {
+    const on = s.dataset.color === current;
+    s.classList.toggle('selected', on);
+    matched = matched || on;
+  }
+  // Add is only useful for a color that isn't a swatch yet
+  $('addColor').disabled = matched;
+  $('addColor').setAttribute('aria-label', 'Add this ' + (swatchTarget === 'fg' ? 'text' : 'background') + ' color to your swatches');
+  // Not one of your swatches: the custom swatch shows it, with the check
+  const c = document.querySelector('.swatch.custom');
+  if (c) {
+    c.classList.toggle('selected', !matched);
+    c.style.background = matched ? '' : current;
+    c.querySelector('svg:not(.plus)').setAttribute('stroke', luminance(current) > 150 ? '#2340d8' : '#fff');
+    $('customColor').value = current;
+  }
+}
+function fillSlider(el) {
+  el.style.setProperty('--pct', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+}
 function renderAll() {
-  $('fg').value = state.fg; $('bg').value = state.bg;
   $('speed').value = state.speed; $('speedVal').textContent = state.speed;
   $('size').value = state.size;   $('sizeVal').textContent = state.size;
   $('bright').value = state.bright; $('brightVal').textContent = state.bright + '%';
+  for (const id of ['speed', 'size', 'bright']) fillSlider($(id));
   $('msg').value = state.messages[state.slot];
-  renderSlots(); renderPreview();
+  renderSlots(); renderSwatches(); renderPreview();
 }
 
 // ---------- Bluetooth ----------
@@ -533,7 +909,13 @@ async function connect() {
       filters: [{ namePrefix: 'HairClip' }],
       optionalServices: [NUS_SERVICE]
     });
-    device.addEventListener('gattserverdisconnected', () => { rxChar = null; setConnected(false); log('disconnected'); });
+    device.addEventListener('gattserverdisconnected', () => {
+      if (sleeping) { state.asleep = true; save(); }
+      rxChar = null; setConnected(false);
+      log(sleeping ? 'clip is asleep: press its BOOT button to wake it, then Connect' : 'disconnected');
+      sleeping = false;
+    });
+    screenOn = true;                   // /status below reports the real state
     $('statusText').textContent = 'CONNECTING...';
     const server = await device.gatt.connect();
     const service = await server.getPrimaryService(NUS_SERVICE);
@@ -541,12 +923,22 @@ async function connect() {
     const txChar = await service.getCharacteristic(NUS_TX);
     await txChar.startNotifications();
     txChar.addEventListener('characteristicvaluechanged', e => onReply(dec.decode(e.target.value)));
+    state.asleep = false; save();      // it answered, so it's awake
     setConnected(true);
     log('connected to ' + device.name);
+    // Push what the app shows, so the clip and the app agree from the start.
+    // (Otherwise picking the color the app already shows would never send anything.)
+    // The slot is left alone: the clip keeps displaying its own, and /status reports it.
+    send('/color ' + hex(state.fg));
+    send('/bg ' + hex(state.bg));
+    send('/speed ' + state.speed);
+    send('/size ' + state.size);
+    send('/bright ' + state.bright);
     send('/status');
+    send('/list');   // ask for the clip's saved messages (handled in onReply)
   } catch (err) {
     log('connect failed: ' + err.message);
-    $('statusText').textContent = 'OFFLINE';
+    renderPower();
   }
 }
 function disconnect() { if (device && device.gatt.connected) device.gatt.disconnect(); }
@@ -562,56 +954,249 @@ function send(text) {
 }
 
 function onReply(text) {
+  // Screen on/off, from /status, a /screen reply, or a button tap on the clip
+  const sc = text.match(/screen=(on|off)/);
+  if (sc) { screenOn = sc[1] === 'on'; renderScreen(); }
+  if (text.startsWith('unknown: /screen')) {
+    screenOn = true; renderScreen();
+    log('clip firmware is old: update it to use Screen off'); return;
+  }
+
+  // Saved message from /list, e.g. "m2=hello"
+  const slotMsg = text.match(/^m([0-4])=([\s\S]*)$/);
+  if (slotMsg) { loadSlotFromClip(+slotMsg[1], slotMsg[2]); return; }
+  if (text.startsWith('unknown: /list')) { log('clip firmware is old: update it to load saved slots'); return; }
+
   log('clip: ' + text);
+  // the clip reports which slot it's showing, e.g. "slot=2 speed=3 ..."
+  const s = text.match(/(?:^|\s)slot=(\d)/);
+  if (s) markOnClip(+s[1]);
   const m = text.match(/batt=([\d?]+)%?/);
   if (m) {
     const known = m[1] !== '?';
-    $('batt').textContent = known ? m[1] + '%' : 'UNKNOWN';
+    $('batt').textContent = known ? m[1] + '%' : 'unknown';
     $('battFill').style.width = known ? m[1] + '%' : '0%';
   }
+}
+
+// The clip's copy of a slot replaces the phone's, unless the phone has an
+// unsent edit for that slot (then the edit stays, ready for you to Send).
+function loadSlotFromClip(i, text) {
+  if (state.unsent[i]) {
+    if (text !== state.messages[i]) log('slot ' + (i + 1) + ': kept your unsent edit');
+  } else {
+    state.messages[i] = text;
+  }
+  save(); renderSlots();
+  if (i === state.slot && !state.unsent[i]) { $('msg').value = text; renderPreview(); }
+  if (i === 4) log('loaded saved messages from clip');
 }
 
 // ---------- Controls ----------
 $('connectBtn').onclick = () => (device && device.gatt.connected) ? disconnect() : connect();
 
 $('sendBtn').onclick = () => {
+  if (!rxChar) { connect(); return; }   // offline it's the Connect button
   // Messages can't start with "/" because the clip reads those as commands
   const text = $('msg').value.trim().replace(/^\/+/, '');
   if (!text) return;
   state.messages[state.slot] = text;
-  save(); renderSlots(); renderPreview();
+  state.unsent[state.slot] = false;
+  save(); renderPreview();
+  // Point the clip at the slot being edited first: plain text goes into
+  // whichever slot the clip is on, and it then displays that slot.
+  send('/slot ' + state.slot);
   send(text);
+  markOnClip(state.slot);
 };
-$('msg').addEventListener('keydown', e => { if (e.key === 'Enter') $('sendBtn').click(); });
-$('msg').addEventListener('input', () => renderPreview($('msg').value || '(empty)'));
+$('msg').addEventListener('keydown', e => { if (e.key === 'Enter' && rxChar) $('sendBtn').click(); });
+// Save the slot as you type, so switching slots never loses what you wrote.
+// (Send is what pushes it to the clip; this just keeps it on the phone.)
+$('msg').addEventListener('input', () => {
+  const text = $('msg').value;
+  state.messages[state.slot] = text;
+  state.unsent[state.slot] = true;
+  save();
+  renderPreview(text || '(empty)');
+});
 
 $('clearBtn').onclick = () => {
-  state.messages[state.slot] = ''; save();
+  state.messages[state.slot] = ''; state.unsent[state.slot] = false; save();
   $('msg').value = ''; renderSlots(); renderPreview();
+  send('/slot ' + state.slot);   // same as Send: clear the slot being edited, not the displayed one
   send('/clear');
+  markOnClip(state.slot);
 };
 $('flipBtn').onclick = () => send('/flip');
 $('statusBtn').onclick = () => send('/status');
 
-const hex = v => v.replace('#', '').toUpperCase();
-$('fg').addEventListener('change', e => { state.fg = e.target.value; save(); renderPreview(); send('/color ' + hex(state.fg)); });
-$('bg').addEventListener('change', e => { state.bg = e.target.value; save(); renderPreview(); send('/bg ' + hex(state.bg)); });
+// ---------- Power ----------
+let screenOn = true, sleeping = false;
+// What the clip is doing, as far as the app can tell
+function clipState() {
+  if (rxChar) return screenOn ? 'awake' : 'screen-off';
+  return state.asleep ? 'asleep' : 'offline';
+}
+const POWER_LABEL = {
+  awake: 'Turn off the clip',
+  'screen-off': 'Clip screen is off: turn it on or off',
+  asleep: 'Clip is asleep: how to wake it',
+  offline: 'No clip connected'
+};
+// × icon, status pill and Screen button all follow clipState()
+function renderPower() {
+  const st = clipState();
+  $('offBtn').dataset.state = st;
+  $('offBtn').setAttribute('aria-label', POWER_LABEL[st]);
+  $('statusText').textContent = { awake: 'CONNECTED', 'screen-off': 'SCREEN OFF', asleep: 'ASLEEP', offline: 'OFFLINE' }[st];
+  $('status').classList.toggle('screen-off', st === 'screen-off');
+  $('status').classList.toggle('asleep', st === 'asleep');
+}
+function renderScreen() {
+  $('screenBtn').textContent = screenOn ? 'Screen off' : 'Screen on';
+  $('screenBtn').setAttribute('aria-pressed', !screenOn);
+  renderPower();
+}
+function setScreen(on) {
+  screenOn = on; renderScreen();   // flip now; the clip's reply confirms it
+  send('/screen ' + (on ? 'on' : 'off'));
+}
+$('screenBtn').onclick = () => setScreen(!screenOn);
 
-// Palette pulled from the inspo: bubblegum, hot pink, tomato, sunshine, cream, cobalt...
-const quick = ['#ffffff', '#ffb6d9', '#ff4fa3', '#ff4a2e', '#ffd93b', '#fff3d6', '#7cf29a', '#5ee6ff', '#2340d8'];
-for (const c of quick) {
-  const s = document.createElement('button');
-  s.className = 'swatch';
-  s.style.background = c;
-  s.setAttribute('aria-label', 'Text color ' + c);
-  s.onclick = () => { state.fg = c; $('fg').value = c; save(); renderPreview(); send('/color ' + hex(c)); };
-  $('swatches').appendChild(s);
+// × in the title bar (and the Sleep button) open a prompt that depends on
+// what the clip is doing. Turning off always asks first, since the app
+// can't wake a sleeping clip.
+const PROMPTS = {
+  awake: {
+    title: 'Turn off the clip?',
+    text: 'It goes into deep sleep, as close to off as it gets, and disconnects. To wake it, press the BOOT button on the clip, then tap Connect. Or just turn the screen off and stay connected.',
+    alt: 'Just turn the screen off', yes: 'Yes, turn off'
+  },
+  'screen-off': {
+    title: 'The screen is off',
+    text: 'The clip is dark but still connected, using a little battery. Turn the screen back on, or turn the clip off completely.',
+    alt: 'Turn the screen on', yes: 'Turn off'
+  },
+  asleep: {
+    title: 'The clip is asleep',
+    text: 'It can\u2019t hear the app while asleep. Press the BOOT button on the clip to wake it, then tap Connect.',
+    alt: null, yes: 'Connect'
+  },
+  offline: {
+    title: 'No clip connected',
+    text: 'Connect your clip first, then tap \u00d7 again to turn it off. If it\u2019s asleep, press its BOOT button to wake it.',
+    alt: null, yes: 'Connect'
+  }
+};
+function askTurnOff() {
+  const st = clipState(), p = PROMPTS[st];
+  $('offTitle').textContent = p.title;
+  $('offText').textContent = p.text;
+  $('offAlt').hidden = !p.alt;
+  $('offAlt').textContent = p.alt || '';
+  $('offYes').textContent = p.yes;
+  $('offYes').disabled = !rxChar && !navigator.bluetooth;
+  $('offDialog').dataset.state = st;
+  $('offDialog').showModal();
+  $('offNo').focus();   // safe default: Enter/Space cancels
+}
+$('offBtn').onclick = askTurnOff;
+$('sleepBtn').onclick = askTurnOff;
+$('offNo').onclick = () => $('offDialog').close();
+$('offAlt').onclick = () => {
+  $('offDialog').close();
+  setScreen($('offDialog').dataset.state === 'screen-off');   // on if it was off, off if it was on
+};
+$('offYes').onclick = () => {
+  $('offDialog').close();
+  if (!rxChar) { connect(); return; }
+  sleeping = true;
+  send('/sleep');
+};
+$('offDialog').addEventListener('click', e => { if (e.target === $('offDialog')) $('offDialog').close(); });
+
+const hex = v => v.replace('#', '').toUpperCase();
+const colorCmd = { fg: '/color', bg: '/bg' };
+
+// One place that changes a color: updates the app, then tells the clip.
+// The send waits 150 ms so dragging around a picker doesn't flood Bluetooth
+// with a command per pixel — only the color you land on gets sent.
+const colorTimers = {};
+function setColor(key, value) {
+  state[key] = value;
+  save(); renderPreview(); renderSwatches();
+  clearTimeout(colorTimers[key]);
+  if (!rxChar) return;   // offline: the clip gets the colors when it connects
+  colorTimers[key] = setTimeout(() => send(colorCmd[key] + ' ' + hex(value)), 150);
 }
 
-// Sliders: number updates live, command sends when you let go
+// TEXT / BACKGROUND switch decides what the swatches change
+let swatchTarget = 'fg';
+function setTarget(key) {
+  swatchTarget = key;
+  for (const [id, k] of [['tgtFg', 'fg'], ['tgtBg', 'bg']]) {
+    $(id).classList.toggle('on', k === key);
+    $(id).setAttribute('aria-checked', k === key);
+  }
+  renderSwatches();
+}
+$('tgtFg').onclick = () => setTarget('fg');
+$('tgtBg').onclick = () => setTarget('bg');
+
+function makeSwatch(c) {
+  const s = document.createElement('button');
+  s.className = 'swatch';
+  s.dataset.color = c;
+  s.style.background = c;
+  // check mark color: dark on light swatches, white on dark ones
+  s.innerHTML = '<svg aria-hidden="true" stroke="' + (luminance(c) > 150 ? '#2340d8' : '#fff') + '"><use href="#check"/></svg>';
+  s.setAttribute('aria-label', 'Color ' + c);
+  s.onclick = () => setColor(swatchTarget, c);
+  return s;
+}
+
+// Custom color swatch (see .swatch.custom): always the last block. Picking only
+// previews the color; + Add is what keeps it. Listens to 'input' as well as 'change':
+// some phone browsers (iOS in particular) only fire 'change' when the picker closes.
+const custom = document.createElement('label');
+custom.className = 'swatch custom';
+custom.innerHTML = '<svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-width="3" stroke-linecap="round"/></svg>'
+  + '<svg aria-hidden="true"><use href="#check"/></svg>'
+  + '<input id="customColor" type="color" aria-label="Pick any color">';
+for (const ev of ['input', 'change']) {
+  custom.querySelector('input').addEventListener(ev, e => setColor(swatchTarget, e.target.value));
+}
+
+// Draw the palette: every color gets an × to remove it; the grid just wraps
+// into more rows as you add colors.
+function renderPalette() {
+  const wrap = $('swatches');
+  wrap.innerHTML = '';
+  for (const c of state.palette) {
+    const box = document.createElement('div');
+    box.className = 'saved';
+    box.appendChild(makeSwatch(c));
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.setAttribute('aria-label', 'Remove color ' + c);
+    del.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke-width="2" stroke-linecap="round"/></svg>';
+    del.onclick = () => { state.palette = state.palette.filter(x => x !== c); save(); renderPalette(); };
+    box.appendChild(del);
+    wrap.appendChild(box);
+  }
+  wrap.appendChild(custom);
+  renderSwatches();
+}
+$('addColor').onclick = () => {
+  const c = state[swatchTarget].toLowerCase();
+  if (!state.palette.includes(c)) { state.palette.push(c); save(); renderPalette(); }
+};
+renderPalette();
+
+// Sliders: number + fill update live, command sends when you let go
 function slider(id, key, cmd, suffix = '') {
   const el = $(id), out = $(id + 'Val');
-  el.addEventListener('input', () => { out.textContent = el.value + suffix; });
+  el.addEventListener('input', () => { out.textContent = el.value + suffix; fillSlider(el); });
   el.addEventListener('change', () => { state[key] = +el.value; save(); renderPreview(); send(cmd + ' ' + el.value); });
 }
 slider('speed', 'speed', '/speed');
@@ -622,7 +1207,140 @@ if (!navigator.bluetooth) {
   $('noBt').hidden = false;
   $('connectBtn').disabled = true;
 }
+// ---------- Sections: collapse + drag to reorder ----------
+// Order and collapsed sections are remembered on this phone, like your messages.
+const content = document.querySelector('.content');
+const panels = () => [...content.querySelectorAll('.panel')];
+let layout = { order: [], collapsed: [] };
+try { Object.assign(layout, JSON.parse(localStorage.getItem('clipLayout')) || {}); } catch (e) {}
+function saveLayout() {
+  layout.order = panels().map(p => p.dataset.id);
+  layout.collapsed = panels().filter(p => p.classList.contains('collapsed')).map(p => p.dataset.id);
+  try { localStorage.setItem('clipLayout', JSON.stringify(layout)); } catch (e) {}
+}
+// Badges always count 01, 02, 03... from the top, whatever the order
+function renumber() {
+  panels().forEach((p, i) => { p.querySelector('.badge').textContent = String(i + 1).padStart(2, '0'); });
+}
+function setCollapsed(panel, collapsed) {
+  panel.classList.toggle('collapsed', collapsed);
+  panel.querySelector('.panel-toggle').setAttribute('aria-expanded', !collapsed);
+  panel.querySelector('.panel-body').inert = collapsed;  // hidden controls can't be tabbed into
+}
+
+// Restore saved layout
+for (const id of layout.order) {
+  const p = content.querySelector(`.panel[data-id="${id}"]`);
+  if (p) content.appendChild(p);
+}
+for (const p of panels()) setCollapsed(p, layout.collapsed.includes(p.dataset.id));
+renumber();
+
+// Smoothly slide a neighbour from where it was to where it is now ("FLIP" trick)
+function flip(el, oldTop) {
+  const d = oldTop - el.offsetTop;
+  if (!d) return;
+  el.style.transition = 'none';
+  el.style.transform = `translateY(${d}px)`;
+  requestAnimationFrame(() => {
+    el.style.transition = 'transform .18s ease';
+    el.style.transform = '';
+  });
+}
+function moveBefore(el, ref) {           // ref = null means "to the end"
+  const others = panels().filter(p => p !== el);
+  const tops = new Map(others.map(p => [p, p.offsetTop]));
+  content.insertBefore(el, ref);
+  for (const p of others) flip(p, tops.get(p));
+}
+
+for (const p of panels()) {
+  // Tap the title to collapse / expand
+  p.querySelector('.panel-toggle').onclick = () => {
+    setCollapsed(p, !p.classList.contains('collapsed'));
+    saveLayout();
+  };
+
+  const handle = p.querySelector('.drag');
+
+  // Drag with finger or mouse. Pointer events cover both; HTML drag-and-drop
+  // doesn't work with touch on iPhone, so it isn't used here.
+  // offsetTop is used for positions because, unlike getBoundingClientRect,
+  // it ignores transforms, so panels mid-animation don't confuse the math.
+  handle.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    const startPageY = e.clientY + scrollY;
+    const startTop = p.offsetTop;
+    let lastY = e.clientY, moved = false, raf = 0;
+    p.classList.remove('settling');
+    p.style.transition = 'none';
+
+    // Auto-scroll when the finger is near the top/bottom of the screen
+    function tick() {
+      if (lastY < 70) { scrollBy(0, -12); place(); }
+      else if (lastY > innerHeight - 70) { scrollBy(0, 12); place(); }
+      raf = requestAnimationFrame(tick);
+    }
+    // Put the panel under the finger, swapping past neighbours' midpoints
+    function place() {
+      const top = startTop + (lastY + scrollY - startPageY);   // where the panel should be
+      const center = top + p.offsetHeight / 2;
+      let next = p.nextElementSibling, prev = p.previousElementSibling;
+      while (next && next.matches('.panel') && center > next.offsetTop + next.offsetHeight / 2) {
+        moveBefore(p, next.nextElementSibling); next = p.nextElementSibling;
+      }
+      while (prev && prev.matches('.panel') && center < prev.offsetTop + prev.offsetHeight / 2) {
+        moveBefore(p, prev); prev = p.previousElementSibling;
+      }
+      p.style.transform = `translateY(${top - p.offsetTop}px)`;
+    }
+
+    function onMove(ev) {
+      lastY = ev.clientY;
+      if (!moved && Math.abs(ev.clientY + scrollY - startPageY) > 3) {
+        moved = true;
+        p.classList.add('dragging');
+        document.body.classList.add('is-dragging');
+        raf = requestAnimationFrame(tick);
+      }
+      if (moved) place();
+    }
+    function onUp() {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+      cancelAnimationFrame(raf);
+      document.body.classList.remove('is-dragging');
+      p.classList.remove('dragging');
+      // glide into its new slot
+      p.style.transition = '';
+      p.classList.add('settling');
+      p.style.transform = '';
+      setTimeout(() => p.classList.remove('settling'), 200);
+      if (moved) { renumber(); saveLayout(); }
+    }
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
+  });
+
+  // Keyboard: focus the grip, then arrow up / down
+  handle.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const prev = p.previousElementSibling, next = p.nextElementSibling;
+    if (e.key === 'ArrowUp' && prev && prev.matches('.panel')) moveBefore(p, prev);
+    else if (e.key === 'ArrowDown' && next) moveBefore(p, next.nextElementSibling);
+    else return;
+    handle.focus();   // moving an element in the page can drop focus
+    renumber(); saveLayout();
+  });
+}
+
 renderAll();
+setConnected(false);   // start greyed out until a clip connects
 window.addEventListener('resize', () => renderPreview());
 </script>
 </body>
